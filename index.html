@@ -21,9 +21,29 @@
         html, body { scroll-behavior: smooth; }
         body { 
             font-family: var(--font-body); 
-            background-color: #030712; /* --- 1. تم تغيير الخلفية هنا --- */
+            background-color: #000000; 
+            background-image: radial-gradient(circle at 50% 10%, rgba(20, 30, 40, 0.4), transparent 60%); 
             -webkit-tap-highlight-color: transparent;
         }
+
+        /* --- شاشة الدخول - الخلفية السوداء اللامعة --- */
+        #access-lock-screen {
+            background-color: #000000; 
+            background-image: url('https://images.unsplash.com/photo-1542831371-29b0f74f9713?q=80&w=1740&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'); 
+            background-size: cover;
+            background-position: center;
+        }
+        #access-lock-screen h2, #access-lock-screen p { text-shadow: 0 4px 10px rgba(0,0,0,0.8); }
+        #secret-code-input {
+            background-color: rgba(0, 0, 0, 0.5);
+            border: 2px solid rgba(255, 255, 255, 0.6);
+            color: white;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+        #secret-code-input::placeholder { color: rgba(255, 255, 255, 0.5); }
+        /* ------------------------------------------- */
+
 
         /* --- 3D Elements & Interaction --- */
         .element-3d {
@@ -43,33 +63,29 @@
             box-shadow: 0 2px 0 0 #2b3544;
         }
         
-        /* --- 2. تم تعديل تصميم شريط التنقل هنا --- */
+        /* --- Navigation & Panels --- */
         #bottom-nav {
-            background-color: rgba(30, 41, 59, 0.6); /* Semi-transparent background */
+            background-color: rgba(30, 41, 59, 0.6); 
             backdrop-filter: blur(14px);
             -webkit-backdrop-filter: blur(14px);
             border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 9999px; /* Rounded pill shape */
-            bottom: 1rem; /* Spacing from bottom */
+            border-radius: 9999px; 
+            bottom: 1rem; 
             left: 1rem;
             right: 1rem;
-            max-width: 320px; /* Max width for the bar */
+            max-width: 320px; 
             margin-left: auto;
             margin-right: auto;
-            transform: translateX(0); /* Fix for centering */
+            transform: translateX(0); 
         }
         .nav-btn.active {
             color: var(--primary-color);
             transform: scale(1.1);
         }
 
-        /* --- Quiz Styles --- */
-        .quiz-option.correct { background-color: #22c55e !important; color: white !important; border-color: #166534 !important; box-shadow: 0 2px 0 0 #14532d !important; transform: translateY(1px) !important; }
-        .quiz-option.incorrect { background-color: #ef4444 !important; color: white !important; border-color: #b91c1c !important; box-shadow: 0 2px 0 0 #991b1b !important; transform: translateY(1px) !important; }
-
         /* General UI */
         .content-panel { 
-            background-color: rgba(17, 24, 39, 0.9); /* Darker panel */
+            background-color: rgba(17, 24, 39, 0.9); 
             backdrop-filter: blur(12px); 
         }
         #dynamic-header-area { 
@@ -80,13 +96,32 @@
 </head>
 <body class="antialiased text-slate-200">
     
-    <main id="main-platform" class="text-slate-200">
+    <!-- شاشة الدخول -->
+    <div id="access-lock-screen" class="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div class="w-full max-w-md text-center">
+            <h2 class="text-5xl md:text-6xl font-extrabold text-white mb-4">بوابة الدخول</h2>
+            <p class="text-slate-200 text-lg mb-8">أدخل رمز الوصول للمتابعة إلى منصة البرمجة.</p>
+            <form id="login-form" class="space-y-6">
+                <input type="text" id="secret-code-input" placeholder="● ● ● ● ● ●" maxlength="6" required class="w-full px-4 py-3 text-2xl tracking-[1.5rem] text-center rounded-xl focus:ring-violet-500 focus:border-violet-500">
+                <button type="submit" class="w-full element-3d bg-violet-600 text-white font-bold py-3 px-6 rounded-xl border-violet-800">التحقق والمتابعة</button>
+            </form>
+            <div class="mt-8">
+                <p class="text-slate-200 mb-3">ليس لديك رمز؟</p>
+                <a href="https://saifheny.github.io/subscription/" target="_blank" class="inline-flex items-center justify-center gap-3 px-6 py-3 element-3d bg-violet-600 text-white font-semibold rounded-full border-violet-800">
+                    <span>الحصول على الرمز</span>
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- المنصة الرئيسية -->
+    <main id="main-platform" class="text-slate-200 hidden">
         <div class="lg:flex lg:flex-row-reverse lg:h-screen">
-            <!-- 4. منطقة الفيديو التي سيتم إخفاؤها -->
+            <!-- منطقة الفيديو -->
             <div class="video-display-area w-full bg-slate-900 lg:flex-grow lg:sticky lg:top-0 lg:h-screen flex flex-col">
                 <div id="platform-header" class="w-full p-4 bg-slate-900/80 backdrop-blur-sm z-40 flex items-center justify-between shrink-0 gap-4">
                     <h1 class="text-2xl font-bold text-white font-code shrink-0"><i class="fas fa-laptop-code text-violet-400"></i> Code <span class="text-violet-400">Masters</span></h1>
-                    <!-- 5. شريط البحث المضاف -->
+                    <!-- شريط البحث -->
                     <form id="search-form" class="flex-grow w-full min-w-0">
                         <div class="relative">
                             <input type="search" id="search-input" placeholder="ابحث في يوتيوب عن أي دورة..." class="w-full bg-slate-800 border-2 border-slate-700 text-white rounded-full py-2 pl-10 pr-4 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-violet-500 transition">
@@ -95,6 +130,10 @@
                             </div>
                         </div>
                     </form>
+                    <!-- زر تسجيل الخروج -->
+                    <button id="logout-btn" class="w-12 h-11 flex items-center justify-center text-red-400 text-xl rounded-lg hover:bg-slate-700 transition-colors" title="تسجيل الخروج">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
                 </div>
                 <div id="player-wrapper" class="w-full h-full relative flex-grow min-h-[250px]">
                      <div id="player-placeholder" class="w-full h-full flex flex-col justify-center items-center text-center p-4 bg-slate-900 z-10">
@@ -141,8 +180,10 @@
 
     <script src="https://www.youtube.com/iframe_api"></script>
     <script>
-    const YOUTUBE_API_KEY = "AIzaSyA4gfRf5sGQZ-a7ficcTcgU47aJV30cSgc"; // استبدل بمفتاحك
-    
+    const YOUTUBE_API_KEY = "AIzaSyA4gfRf5sGQZ-a7ficcTcgU47aJV30cSgc"; 
+    // تم تحديث الرمز هنا إلى SAIFSA
+    const SECRET_CODE_FOR_LOGIN = "SAIFSA"; 
+
     document.addEventListener('DOMContentLoaded', () => {
         let player, currentPage = 'videos-page', currentLanguageData;
         
@@ -155,54 +196,23 @@
                 { key: 'java', n: 'Java', q: 'شرح Java بالعربي', icon: 'fa-java' },
                 { key: 'php', n: 'PHP', q: 'دورة PHP كاملة', icon: 'fa-php' },
             ],
-            // --- 3. تم إضافة اختبارات لكل اللغات هنا ---
             quizzes: {
-                html: {
-                    questions: [
-                        { q: "أي وسم يُستخدم لإنشاء أكبر عنوان في الصفحة؟", o: ["<h6>", "<h1>", "<h2>"], a: 1 },
-                        { q: "ما هو الوسم الصحيح لإضافة صورة؟", o: ["<image src='...'>", "<pic src='...'>", "<img src='...'>"], a: 2 },
-                        { q: "أي وسم يُستخدم لإنشاء رابط تشعبي؟", o: ["<a>", "<link>", "<href>"], a: 0 },
-                    ]
-                },
-                css: {
-                    questions: [
-                        { q: "أي خاصية تُستخدم لتغيير لون خلفية العنصر؟", o: ["color", "background-color", "bgcolor"], a: 1 },
-                        { q: "كيف تختار عنصراً له id='header'؟", o: [".header", "#header", "header"], a: 1 },
-                        { q: "أي خاصية تُستخدم لتغيير لون النص؟", o: ["font-color", "text-color", "color"], a: 2 },
-                    ]
-                },
-                js: {
-                    questions: [
-                        { q: "كيف تبدأ تعليقاً من سطر واحد في جافاسكريبت؟", o: ["//", "<!-- -->", "#"], a: 0 },
-                        { q: "أي دالة تستخدم لطباعة شيء في لوحة التحكم (console)؟", o: ["print()", "console.log()", "log()"], a: 1 },
-                        { q: "كيف تُعرف متغيراً في جافاسكريبت؟", o: ["var myVar;", "variable myVar;", "v myVar;"], a: 0 },
-                    ]
-                },
-                python: {
-                    questions: [
-                        { q: "أي دالة تُستخدم للطباعة في بايثون؟", o: ["print()", "log()", "display()"], a: 0 },
-                        { q: "كيف تبدأ تعليقاً من سطر واحد في بايثون؟", o: ["//", "/* */", "#"], a: 2 },
-                        { q: "ما هي النتيجة الصحيحة لـ 'Hello' + 'World'؟", o: ["HelloWorld", "Hello World", "خطأ"], a: 0 },
-                    ]
-                },
-                java: {
-                    questions: [
-                        { q: "ما هي نقطة بداية تشغيل أي برنامج Java؟", o: ["start()", "main()", "run()"], a: 1 },
-                        { q: "أي كلمة مفتاحية تُستخدم لتعريف متغير لن يتغير؟", o: ["const", "static", "final"], a: 2 },
-                        { q: "كيف تطبع نصاً إلى الكونسول في Java؟", o: ["System.out.println()", "console.log()", "print()"], a: 0 },
-                    ]
-                },
-                php: {
-                     questions: [
-                        { q: "كيف تبدأ متغير في PHP؟", o: ["var", "$", "let"], a: 1 },
-                        { q: "ما هي الدالة المستخدمة لطباعة نص في PHP؟", o: ["echo", "print", "كلاهما صحيح"], a: 2 },
-                        { q: "كل جملة في PHP يجب أن تنتهي بـ:", o: [".", ":", ";"], a: 2 },
-                    ]
-                }
+                html: { questions: [ { q: "أي وسم يُستخدم لإنشاء أكبر عنوان في الصفحة؟", o: ["<h6>", "<h1>", "<h2>"], a: 1 }, { q: "ما هو الوسم الصحيح لإضافة صورة؟", o: ["<image src='...'>", "<pic src='...'>", "<img src='...'>"], a: 2 }, { q: "أي وسم يُستخدم لإنشاء رابط تشعبي؟", o: ["<a>", "<link>", "<href>"], a: 0 }, ] },
+                css: { questions: [ { q: "أي خاصية تُستخدم لتغيير لون خلفية العنصر؟", o: ["color", "background-color", "bgcolor"], a: 1 }, { q: "كيف تختار عنصراً له id='header'؟", o: [".header", "#header", "header"], a: 1 }, { q: "أي خاصية تُستخدم لتغيير لون النص؟", o: ["font-color", "text-color", "color"], a: 2 }, ] },
+                js: { questions: [ { q: "كيف تبدأ تعليقاً من سطر واحد في جافاسكريبت؟", o: ["//", "<!-- -->", "#"], a: 0 }, { q: "أي دالة تستخدم لطباعة شيء في لوحة التحكم (console)؟", o: ["print()", "console.log()", "log()"], a: 1 }, { q: "كيف تُعرف متغيراً في جافاسكريبت؟", o: ["var myVar;", "variable myVar;", "v myVar;"], a: 0 }, ] },
+                python: { questions: [ { q: "أي دالة تُستخدم للطباعة في بايثون؟", o: ["print()", "log()", "display()"], a: 0 }, { q: "كيف تبدأ تعليقاً من سطر واحد في بايثون؟", o: ["//", "/* */", "#"], a: 2 }, { q: "ما هي النتيجة الصحيحة لـ 'Hello' + 'World'؟", o: ["HelloWorld", "Hello World", "خطأ"], a: 0 }, ] },
+                java: { questions: [ { q: "ما هي نقطة بداية تشغيل أي برنامج Java؟", o: ["start()", "main()", "run()"], a: 1 }, { q: "أي كلمة مفتاحية تُستخدم لتعريف متغير لن يتغير؟", o: ["const", "static", "final"], a: 2 }, { q: "كيف تطبع نصاً إلى الكونسول في Java؟", o: ["System.out.println()", "console.log()", "print()"], a: 0 }, ] },
+                php: { questions: [ { q: "كيف تبدأ متغير في PHP؟", o: ["var", "$", "let"], a: 1 }, { q: "ما هي الدالة المستخدمة لطباعة نص في PHP؟", o: ["echo", "print", "كلاهما صحيح"], a: 2 }, { q: "كل جملة في PHP يجب أن تنتهي بـ:", o: [".", ":", ";"], a: 2 }, ] }
             }
         };
 
         const DOM = {
+            accessLockScreen: document.getElementById('access-lock-screen'), 
+            loginForm: document.getElementById('login-form'),
+            secretCodeInput: document.getElementById('secret-code-input'),
+            mainPlatform: document.getElementById('main-platform'), 
+            logoutBtn: document.getElementById('logout-btn'),
+
             mainHeaderTitle: document.querySelector('#main-view-header h2'),
             mainViewHeader: document.getElementById('main-view-header'),
             subViewHeader: document.getElementById('sub-view-header'),
@@ -215,6 +225,32 @@
             searchForm: document.getElementById('search-form'),
             searchInput: document.getElementById('search-input'),
         };
+
+        // --- وظائف التحكم بالشاشة والدخول ---
+        function showScreen(screen) {
+            DOM.accessLockScreen.classList.add('hidden');
+            DOM.mainPlatform.classList.add('hidden');
+            screen.classList.remove('hidden');
+        }
+
+        const loginHandler = (e) => {
+            e.preventDefault();
+            // التحقق من الرمز السري SAIFSA
+            if (DOM.secretCodeInput.value.trim().toUpperCase() === SECRET_CODE_FOR_LOGIN) {
+                localStorage.setItem('loginToken', SECRET_CODE_FOR_LOGIN);
+                showScreen(DOM.mainPlatform);
+                showPage('videos-page'); 
+            } else {
+                alert("رمز الدخول غير صحيح.");
+            }
+        };
+
+        const logoutHandler = () => {
+            localStorage.removeItem('loginToken');
+            window.location.reload(); 
+        };
+        // ------------------------------------
+
         
         function showPage(pageId) {
             currentPage = pageId;
@@ -222,10 +258,9 @@
             DOM.subViewHeader.style.display = 'none';
             DOM.navButtons.forEach(btn => btn.classList.toggle('active', btn.dataset.page === pageId));
             
-            // --- 4. التحكم في إظهار وإخفاء مشغل الفيديو ---
             const isQuizPage = pageId === 'quizzes-page';
             DOM.videoDisplayArea.style.display = isQuizPage ? 'none' : 'flex';
-            if (window.innerWidth >= 1024) { // lg breakpoint
+            if (window.innerWidth >= 1024) { 
                  DOM.contentColumn.style.width = isQuizPage ? '100%' : '400px';
             }
 
@@ -388,7 +423,7 @@
             displayQuestion();
         }
 
-        // --- 5. إضافة وظيفة البحث ---
+        // --- وظيفة البحث ---
         DOM.searchForm.addEventListener('submit', (e) => {
             e.preventDefault();
             const query = DOM.searchInput.value.trim();
@@ -407,7 +442,16 @@
         DOM.backBtn.addEventListener('click', () => showPage(currentPage));
         DOM.navButtons.forEach(btn => btn.addEventListener('click', (e) => showPage(e.currentTarget.dataset.page)));
 
-        showPage('videos-page');
+        DOM.loginForm.addEventListener('submit', loginHandler);
+        DOM.logoutBtn.addEventListener('click', logoutHandler);
+
+
+        if (localStorage.getItem('loginToken') === SECRET_CODE_FOR_LOGIN) {
+            showScreen(DOM.mainPlatform);
+            showPage('videos-page');
+        } else {
+            showScreen(DOM.accessLockScreen);
+        }
     });
     </script>
 </body>
