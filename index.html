@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Code Masters - منصة البرمجة التفاعلية</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Roboto+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        :root {
+            --primary-color: #8b5cf6; /* Violet */
+            --primary-dark: #6d28d9;
+            --font-body: 'Cairo', sans-serif;
+            --font-code: 'Roboto Mono', monospace;
+        }
+        html, body { scroll-behavior: smooth; }
+        body { 
+            font-family: var(--font-body); 
+            background-color: #030712; /* --- 1. تم تغيير الخلفية هنا --- */
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* --- 3D Elements & Interaction --- */
+        .element-3d {
+            position: relative;
+            transition: transform 0.15s ease-out, box-shadow 0.15s ease-out;
+            cursor: pointer;
+            border: 2px solid #4b5563;
+            box-shadow: 0 5px 0 0 #374151;
+        }
+        .element-3d:hover { 
+            transform: translateY(-4px); 
+            box-shadow: 0 9px 0 0 #2b3544;
+            filter: brightness(1.1);
+        }
+        .element-3d:active { 
+            transform: translateY(1px); 
+            box-shadow: 0 2px 0 0 #2b3544;
+        }
+        
+        /* --- 2. تم تعديل تصميم شريط التنقل هنا --- */
+        #bottom-nav {
+            background-color: rgba(30, 41, 59, 0.6); /* Semi-transparent background */
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 9999px; /* Rounded pill shape */
+            bottom: 1rem; /* Spacing from bottom */
+            left: 1rem;
+            right: 1rem;
+            max-width: 320px; /* Max width for the bar */
+            margin-left: auto;
+            margin-right: auto;
+            transform: translateX(0); /* Fix for centering */
+        }
+        .nav-btn.active {
+            color: var(--primary-color);
+            transform: scale(1.1);
+        }
+
+        /* --- Quiz Styles --- */
+        .quiz-option.correct { background-color: #22c55e !important; color: white !important; border-color: #166534 !important; box-shadow: 0 2px 0 0 #14532d !important; transform: translateY(1px) !important; }
+        .quiz-option.incorrect { background-color: #ef4444 !important; color: white !important; border-color: #b91c1c !important; box-shadow: 0 2px 0 0 #991b1b !important; transform: translateY(1px) !important; }
+
+        /* General UI */
+        .content-panel { 
+            background-color: rgba(17, 24, 39, 0.9); /* Darker panel */
+            backdrop-filter: blur(12px); 
+        }
+        #dynamic-header-area { 
+            background-color: rgba(17, 24, 39, 0.7); 
+            backdrop-filter: blur(16px); 
+        }
+    </style>
+</head>
+<body class="antialiased text-slate-200">
+    
+    <main id="main-platform" class="text-slate-200">
+        <div class="lg:flex lg:flex-row-reverse lg:h-screen">
+            <!-- 4. منطقة الفيديو التي سيتم إخفاؤها -->
+            <div class="video-display-area w-full bg-slate-900 lg:flex-grow lg:sticky lg:top-0 lg:h-screen flex flex-col">
+                <div id="platform-header" class="w-full p-4 bg-slate-900/80 backdrop-blur-sm z-40 flex items-center justify-between shrink-0 gap-4">
+                    <h1 class="text-2xl font-bold text-white font-code shrink-0"><i class="fas fa-laptop-code text-violet-400"></i> Code <span class="text-violet-400">Masters</span></h1>
+                    <!-- 5. شريط البحث المضاف -->
+                    <form id="search-form" class="flex-grow w-full min-w-0">
+                        <div class="relative">
+                            <input type="search" id="search-input" placeholder="ابحث في يوتيوب عن أي دورة..." class="w-full bg-slate-800 border-2 border-slate-700 text-white rounded-full py-2 pl-10 pr-4 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-violet-500 transition">
+                            <div class="absolute left-0 top-0 h-full flex items-center justify-center px-3 text-slate-400">
+                                <i class="fas fa-search"></i>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div id="player-wrapper" class="w-full h-full relative flex-grow min-h-[250px]">
+                     <div id="player-placeholder" class="w-full h-full flex flex-col justify-center items-center text-center p-4 bg-slate-900 z-10">
+                        <i class="fas fa-code text-6xl mb-4 text-violet-400/50"></i>
+                        <p class="font-semibold text-slate-400">اختر لغة برمجة لبدء رحلتك التعليمية</p>
+                    </div>
+                    <div id="youtube-player" class="w-full h-full"></div>
+                </div>
+            </div>
+
+            <div class="content-column w-full lg:w-[400px] lg:flex-shrink-0 lg:h-screen lg:overflow-y-auto pb-28 lg:pb-0">
+                <div class="content-panel min-h-full">
+                    <div id="dynamic-header-area" class="sticky top-0 z-20 p-4 border-b border-slate-700/50">
+                        <div id="main-view-header">
+                            <h2 class="font-bold text-xl text-slate-200 text-center"></h2>
+                        </div>
+                        <div id="sub-view-header" class="hidden items-center">
+                            <button id="back-btn" class="element-3d rounded-full w-10 h-10 flex items-center justify-center bg-slate-700 text-slate-200 ml-3 border-slate-500"><i class="fas fa-arrow-left"></i></button>
+                            <h2 id="view-title" class="font-bold text-lg text-slate-200 truncate"></h2>
+                        </div>
+                    </div>
+                    <div id="content-display-area" class="p-4 space-y-4">
+                        <!-- Main content will be injected here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <!-- Bottom Navigation -->
+    <nav id="bottom-nav" class="fixed h-16 lg:hidden z-50">
+        <div class="h-full grid grid-cols-2 gap-4 items-center px-4">
+            <button class="nav-btn text-white text-center flex flex-col items-center gap-1 transition-transform" data-page="videos-page">
+                <i class="fas fa-video text-2xl"></i>
+                <span class="text-xs font-semibold">الدروس</span>
+            </button>
+            <button class="nav-btn text-white text-center flex flex-col items-center gap-1 transition-transform" data-page="quizzes-page">
+                <i class="fas fa-file-alt text-2xl"></i>
+                <span class="text-xs font-semibold">الاختبارات</span>
+            </button>
+        </div>
+    </nav>
+
+
+    <script src="https://www.youtube.com/iframe_api"></script>
+    <script>
+    const YOUTUBE_API_KEY = "AIzaSyA4gfRf5sGQZ-a7ficcTcgU47aJV30cSgc"; // استبدل بمفتاحك
+    
+    document.addEventListener('DOMContentLoaded', () => {
+        let player, currentPage = 'videos-page', currentLanguageData;
+        
+        const appData = {
+            languages: [
+                { key: 'html', n: 'HTML5', q: 'دورة HTML5 كاملة', icon: 'fa-html5' },
+                { key: 'css', n: 'CSS3', q: 'شرح CSS3 للمبتدئين', icon: 'fa-css3-alt' },
+                { key: 'js', n: 'JavaScript', q: 'دورة JavaScript كاملة', icon: 'fa-js' },
+                { key: 'python', n: 'Python', q: 'تعلم بايثون من الصفر', icon: 'fa-python' },
+                { key: 'java', n: 'Java', q: 'شرح Java بالعربي', icon: 'fa-java' },
+                { key: 'php', n: 'PHP', q: 'دورة PHP كاملة', icon: 'fa-php' },
+            ],
+            // --- 3. تم إضافة اختبارات لكل اللغات هنا ---
+            quizzes: {
+                html: {
+                    questions: [
+                        { q: "أي وسم يُستخدم لإنشاء أكبر عنوان في الصفحة؟", o: ["<h6>", "<h1>", "<h2>"], a: 1 },
+                        { q: "ما هو الوسم الصحيح لإضافة صورة؟", o: ["<image src='...'>", "<pic src='...'>", "<img src='...'>"], a: 2 },
+                        { q: "أي وسم يُستخدم لإنشاء رابط تشعبي؟", o: ["<a>", "<link>", "<href>"], a: 0 },
+                    ]
+                },
+                css: {
+                    questions: [
+                        { q: "أي خاصية تُستخدم لتغيير لون خلفية العنصر؟", o: ["color", "background-color", "bgcolor"], a: 1 },
+                        { q: "كيف تختار عنصراً له id='header'؟", o: [".header", "#header", "header"], a: 1 },
+                        { q: "أي خاصية تُستخدم لتغيير لون النص؟", o: ["font-color", "text-color", "color"], a: 2 },
+                    ]
+                },
+                js: {
+                    questions: [
+                        { q: "كيف تبدأ تعليقاً من سطر واحد في جافاسكريبت؟", o: ["//", "<!-- -->", "#"], a: 0 },
+                        { q: "أي دالة تستخدم لطباعة شيء في لوحة التحكم (console)؟", o: ["print()", "console.log()", "log()"], a: 1 },
+                        { q: "كيف تُعرف متغيراً في جافاسكريبت؟", o: ["var myVar;", "variable myVar;", "v myVar;"], a: 0 },
+                    ]
+                },
+                python: {
+                    questions: [
+                        { q: "أي دالة تُستخدم للطباعة في بايثون؟", o: ["print()", "log()", "display()"], a: 0 },
+                        { q: "كيف تبدأ تعليقاً من سطر واحد في بايثون؟", o: ["//", "/* */", "#"], a: 2 },
+                        { q: "ما هي النتيجة الصحيحة لـ 'Hello' + 'World'؟", o: ["HelloWorld", "Hello World", "خطأ"], a: 0 },
+                    ]
+                },
+                java: {
+                    questions: [
+                        { q: "ما هي نقطة بداية تشغيل أي برنامج Java؟", o: ["start()", "main()", "run()"], a: 1 },
+                        { q: "أي كلمة مفتاحية تُستخدم لتعريف متغير لن يتغير؟", o: ["const", "static", "final"], a: 2 },
+                        { q: "كيف تطبع نصاً إلى الكونسول في Java؟", o: ["System.out.println()", "console.log()", "print()"], a: 0 },
+                    ]
+                },
+                php: {
+                     questions: [
+                        { q: "كيف تبدأ متغير في PHP؟", o: ["var", "$", "let"], a: 1 },
+                        { q: "ما هي الدالة المستخدمة لطباعة نص في PHP؟", o: ["echo", "print", "كلاهما صحيح"], a: 2 },
+                        { q: "كل جملة في PHP يجب أن تنتهي بـ:", o: [".", ":", ";"], a: 2 },
+                    ]
+                }
+            }
+        };
+
+        const DOM = {
+            mainHeaderTitle: document.querySelector('#main-view-header h2'),
+            mainViewHeader: document.getElementById('main-view-header'),
+            subViewHeader: document.getElementById('sub-view-header'),
+            backBtn: document.getElementById('back-btn'),
+            contentDisplay: document.getElementById('content-display-area'),
+            viewTitle: document.getElementById('view-title'),
+            navButtons: document.querySelectorAll('.nav-btn'),
+            videoDisplayArea: document.querySelector('.video-display-area'),
+            contentColumn: document.querySelector('.content-column'),
+            searchForm: document.getElementById('search-form'),
+            searchInput: document.getElementById('search-input'),
+        };
+        
+        function showPage(pageId) {
+            currentPage = pageId;
+            DOM.mainViewHeader.style.display = 'block';
+            DOM.subViewHeader.style.display = 'none';
+            DOM.navButtons.forEach(btn => btn.classList.toggle('active', btn.dataset.page === pageId));
+            
+            // --- 4. التحكم في إظهار وإخفاء مشغل الفيديو ---
+            const isQuizPage = pageId === 'quizzes-page';
+            DOM.videoDisplayArea.style.display = isQuizPage ? 'none' : 'flex';
+            if (window.innerWidth >= 1024) { // lg breakpoint
+                 DOM.contentColumn.style.width = isQuizPage ? '100%' : '400px';
+            }
+
+
+            if (pageId === 'videos-page') {
+                DOM.mainHeaderTitle.textContent = 'اختر لغة لبدء التعلم';
+                renderLanguageIcons('videos');
+            } else if (pageId === 'quizzes-page') {
+                DOM.mainHeaderTitle.textContent = 'اختر لغة لبدء الاختبار';
+                renderLanguageIcons('quizzes');
+            }
+        }
+
+        function renderLanguageIcons(type) {
+            DOM.contentDisplay.innerHTML = '';
+            const gridContainer = document.createElement('div');
+            gridContainer.className = "grid grid-cols-2 gap-4";
+            appData.languages.forEach(lang => {
+                if(type === 'quizzes' && !appData.quizzes[lang.key]) return;
+
+                const card = document.createElement('div');
+                card.className = "element-3d rounded-xl text-center bg-slate-800 p-4 flex flex-col items-center justify-center aspect-square border-slate-600";
+                card.innerHTML = `
+                    <i class="fab ${lang.icon} text-5xl mb-2" style="color: var(--primary-color);"></i>
+                    <p class="font-bold text-slate-300 font-code">${lang.n}</p>
+                `;
+                card.addEventListener('click', () => {
+                    currentLanguageData = lang;
+                    if (type === 'videos') {
+                        showVideoList();
+                    } else if (type === 'quizzes') {
+                        startQuiz(lang.key);
+                    }
+                });
+                gridContainer.appendChild(card);
+            });
+            DOM.contentDisplay.appendChild(gridContainer);
+        }
+
+        function showVideoList(type = 'video') {
+            DOM.mainViewHeader.style.display = 'none';
+            DOM.subViewHeader.style.display = 'flex';
+            DOM.viewTitle.textContent = `دورات ${currentLanguageData.n}`;
+            fetchFromYouTube(type);
+        }
+
+        async function fetchFromYouTube(type, playlistId = null, customQuery = null) {
+            DOM.contentDisplay.innerHTML = '<p class="text-center p-4">جاري التحميل...</p>';
+            const searchQuery = customQuery !== null ? customQuery : currentLanguageData.q;
+            let apiUrl = (type === 'playlistItems')
+                ? `https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&playlistId=${playlistId}&maxResults=50&key=${YOUTUBE_API_KEY}`
+                : `https://www.googleapis.com/youtube/v3/search?part=snippet&q=${encodeURIComponent(searchQuery)}&type=${type}&maxResults=20&key=${YOUTUBE_API_KEY}`;
+            try {
+                const res = await fetch(apiUrl);
+                if (!res.ok) throw new Error(`API Error`);
+                const data = await res.json();
+                DOM.contentDisplay.innerHTML = '';
+                if (!customQuery && type !== 'playlistItems') DOM.contentDisplay.appendChild(createToggle(type));
+                if (data.items.length > 0) {
+                    data.items.forEach(item => DOM.contentDisplay.appendChild(createVideoCard(item, type)));
+                } else { DOM.contentDisplay.innerHTML += '<p class="text-center p-4 text-slate-400">لا توجد نتائج.</p>'; }
+            } catch (err) { DOM.contentDisplay.innerHTML = `<p class="text-center p-4 text-red-500">حدث خطأ في جلب البيانات.</p>`; }
+        }
+
+        const createToggle = (currentType) => {
+            const container = document.createElement('div');
+            container.innerHTML = `<div class="element-3d flex items-center bg-slate-800 rounded-lg p-1 text-sm font-semibold mx-auto w-fit border-slate-600"><button class="w-28 py-2 rounded-md ${currentType === 'video' ? 'bg-violet-600 text-white' : 'text-slate-300'}" data-type="video">فيديوهات</button><button class="w-28 py-2 rounded-md ${currentType === 'playlist' ? 'bg-violet-600 text-white' : 'text-slate-300'}" data-type="playlist">قوائم تشغيل</button></div>`;
+            container.querySelectorAll('button').forEach(btn => btn.addEventListener('click', (e) => showVideoList(e.target.dataset.type)));
+            return container;
+        };
+        
+        function createVideoCard(item, type) {
+            const card = document.createElement("div");
+            card.className = "element-3d bg-slate-800 rounded-xl overflow-hidden border-slate-600";
+            let title = item.snippet.title;
+            let thumbnailUrl = item.snippet.thumbnails.high?.url;
+
+            if (type === 'playlist') {
+                const playlistId = item.id.playlistId;
+                card.addEventListener('click', () => { DOM.viewTitle.textContent = title; fetchFromYouTube('playlistItems', playlistId); });
+            } else {
+                const videoId = (type === 'video') ? item.id.videoId : item.snippet.resourceId.videoId;
+                card.addEventListener("click", () => createPlayer(videoId));
+            }
+            card.innerHTML = `<img src="${thumbnailUrl || ''}" class="aspect-video w-full object-cover bg-slate-700"><div class="p-4"><h3 class="font-bold text-sm text-slate-200 leading-tight line-clamp-2">${title}</h3></div>`;
+            return card;
+        }
+
+        function createPlayer(videoId) {
+            document.getElementById('player-placeholder').style.display = 'none';
+            if (player) { player.loadVideoById(videoId); } 
+            else {
+                player = new YT.Player('youtube-player', { videoId, playerVars: { 'autoplay': 1, 'controls': 1, 'rel': 0 }, events: { 'onReady': (e) => e.target.playVideo() } });
+            }
+            if (window.innerWidth < 1024) { document.getElementById('player-wrapper').scrollIntoView(); }
+        }
+
+        function startQuiz(langKey) {
+            DOM.mainViewHeader.style.display = 'none';
+            DOM.subViewHeader.style.display = 'flex';
+            DOM.viewTitle.textContent = `اختبار ${currentLanguageData.n}`;
+            
+            let currentQ = 0;
+            let score = 0;
+            const quiz = appData.quizzes[langKey];
+            
+            function displayQuestion() {
+                DOM.contentDisplay.innerHTML = '';
+                if (currentQ >= quiz.questions.length) {
+                    displayResult();
+                    return;
+                }
+                const qData = quiz.questions[currentQ];
+                const qContainer = document.createElement('div');
+                qContainer.className = "space-y-4 text-center";
+                qContainer.innerHTML = `
+                    <p class="text-sm text-slate-400 font-code">سؤال ${currentQ + 1} / ${quiz.questions.length}</p>
+                    <div class="bg-slate-800 p-4 rounded-lg shadow-md"><h3 class="font-bold text-lg text-slate-200">${qData.q}</h3></div>
+                    <div class="options-grid grid grid-cols-1 gap-3"></div>`;
+                
+                const optionsGrid = qContainer.querySelector('.options-grid');
+                qData.o.forEach((option, index) => {
+                    const optionBtn = document.createElement('button');
+                    optionBtn.className = "quiz-option element-3d bg-slate-700 text-slate-200 border-slate-500 rounded-lg p-3 font-semibold w-full";
+                    optionBtn.textContent = option;
+                    optionBtn.addEventListener('click', () => checkAnswer(index, qData.a));
+                    optionsGrid.appendChild(optionBtn);
+                });
+                DOM.contentDisplay.appendChild(qContainer);
+            }
+
+            function checkAnswer(selectedIndex, correctIndex) {
+                const buttons = document.querySelectorAll('.quiz-option');
+                buttons.forEach(btn => btn.disabled = true);
+                
+                if(selectedIndex === correctIndex) {
+                    score++;
+                    buttons[selectedIndex].classList.add('correct');
+                } else {
+                    buttons[selectedIndex].classList.add('incorrect');
+                    buttons[correctIndex].classList.add('correct');
+                }
+                
+                setTimeout(() => {
+                    currentQ++;
+                    displayQuestion();
+                }, 1500);
+            }
+
+            function displayResult() {
+                DOM.contentDisplay.innerHTML = `
+                    <div class="text-center space-y-4 p-4 bg-slate-800 rounded-lg shadow-xl">
+                        <h3 class="text-2xl font-bold">انتهى الاختبار!</h3>
+                        <p class="text-lg text-slate-300">نتيجتك هي:</p>
+                        <p class="text-4xl font-bold font-code text-violet-400">${score} / ${quiz.questions.length}</p>
+                        <button id="restart-quiz" class="element-3d bg-violet-600 text-white font-bold py-2 px-6 rounded-lg border-violet-800">إعادة الاختبار</button>
+                    </div>`;
+                document.getElementById('restart-quiz').addEventListener('click', () => startQuiz(langKey));
+            }
+            displayQuestion();
+        }
+
+        // --- 5. إضافة وظيفة البحث ---
+        DOM.searchForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const query = DOM.searchInput.value.trim();
+            if (query) {
+                if (currentPage !== 'videos-page') {
+                    showPage('videos-page');
+                }
+                DOM.mainViewHeader.style.display = 'none';
+                DOM.subViewHeader.style.display = 'flex';
+                DOM.viewTitle.textContent = `نتائج البحث: "${query}"`;
+                fetchFromYouTube('video', null, query);
+                DOM.searchInput.blur();
+            }
+        });
+
+        DOM.backBtn.addEventListener('click', () => showPage(currentPage));
+        DOM.navButtons.forEach(btn => btn.addEventListener('click', (e) => showPage(e.currentTarget.dataset.page)));
+
+        showPage('videos-page');
+    });
+    </script>
+</body>
+</html>
