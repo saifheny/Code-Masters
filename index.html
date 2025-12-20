@@ -2,507 +2,491 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>WhatsApp Web 2025 - Firebase Edition</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Orbit Chat | أوربت</title>
+    <!-- خطوط عصرية وأيقونات -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
     <style>
-        /* --- 1. CSS & Design (تصميم متطور) --- */
+        /* --- 1. المتغيرات والتصميم العام --- */
         :root {
-            --primary-color: #00a884;
-            --secondary-color: #008069;
-            --app-bg: #d1d7db;
-            --chat-bg: #efeae2;
-            --sidebar-bg: #ffffff;
-            --message-out: #d9fdd3;
-            --message-in: #ffffff;
-            --text-primary: #111b21;
-            --text-secondary: #667781;
-            --danger: #ef5350;
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --primary-color: #6a67ce;
+            --bg-color: #f4f7fd;
+            --glass-bg: rgba(255, 255, 255, 0.95);
+            --text-dark: #2d3748;
+            --text-light: #718096;
+            --bubble-sent: #667eea;
+            --bubble-received: #ffffff;
+            --shadow-soft: 0 10px 40px rgba(0,0,0,0.08);
+            --radius-lg: 24px;
+            --radius-md: 16px;
         }
 
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-family: 'Cairo', sans-serif;
             -webkit-tap-highlight-color: transparent;
+            outline: none;
         }
 
         body {
-            background-color: var(--app-bg);
-            height: 100vh;
+            background-color: var(--bg-color);
+            background-image: radial-gradient(circle at 10% 20%, rgb(242, 246, 255) 0%, rgb(219, 228, 255) 90%);
+            height: 100dvh;
             display: flex;
             justify-content: center;
             align-items: center;
             overflow: hidden;
-            position: relative;
+            color: var(--text-dark);
         }
 
-        /* شريط علوي أخضر للخلفية (مثل واتساب ويب) */
-        body::before {
-            content: "";
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 127px;
-            background-color: var(--primary-color);
-            z-index: 0;
-        }
-
-        /* --- شاشة التسجيل (بدون حاوية/صندوق) --- */
+        /* --- 2. شاشة الدخول (Login Screen) --- */
         #login-screen {
-            position: relative;
-            z-index: 10;
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: var(--bg-color);
             display: flex;
-            flex-direction: column;
-            align-items: center;
             justify-content: center;
-            width: 100%;
-            height: 100%;
-            background: transparent; /* إزالة الخلفية البيضاء */
+            align-items: center;
+            flex-direction: column;
+        }
+
+        .login-card {
+            background: white;
+            padding: 50px 40px;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-soft);
+            width: 90%;
+            max-width: 420px;
             text-align: center;
+            transition: transform 0.3s ease;
         }
 
-        .login-content {
-            width: 100%;
-            max-width: 450px;
-            padding: 20px;
+        .app-brand {
+            font-size: 32px;
+            font-weight: 800;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+            display: inline-block;
         }
 
-        .logo-area {
-            margin-bottom: 40px;
-            color: white;
+        .avatar-scroller {
             display: flex;
-            align-items: center;
-            justify-content: center;
             gap: 15px;
-            font-size: 24px;
-            font-weight: 600;
+            overflow-x: auto;
+            padding: 15px 5px;
+            margin: 20px 0;
+            justify-content: center; /* للكمبيوتر */
         }
-
-        .inputs-area {
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-        }
-
-        input[type="text"] {
-            width: 100%;
-            padding: 15px;
-            border: none;
-            border-radius: 8px;
-            outline: none;
-            font-size: 16px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
-            transition: 0.3s;
-        }
-
-        input[type="text"]:focus {
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-        }
-
-        .avatar-grid {
-            display: flex;
-            justify-content: center;
-            gap: 15px;
-            margin: 10px 0;
-            flex-wrap: wrap;
-        }
+        
+        /* إخفاء شريط التمرير */
+        .avatar-scroller::-webkit-scrollbar { display: none; }
 
         .avatar-option {
-            width: 60px;
+            min-width: 60px;
             height: 60px;
             border-radius: 50%;
             cursor: pointer;
             border: 3px solid transparent;
+            padding: 3px;
             transition: 0.3s;
-            background: white;
-            padding: 2px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            background: #f7fafc;
         }
-
         .avatar-option.selected {
-            border-color: var(--secondary-color);
-            transform: scale(1.1);
+            border-color: var(--primary-color);
+            transform: scale(1.15);
+            box-shadow: 0 4px 15px rgba(106, 103, 206, 0.3);
         }
+        .avatar-option img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
 
-        .avatar-option img {
+        .custom-input {
             width: 100%;
-            height: 100%;
-            border-radius: 50%;
-            object-fit: cover;
+            padding: 16px 20px;
+            background: #f8fafc;
+            border: 2px solid #edf2f7;
+            border-radius: var(--radius-md);
+            font-size: 16px;
+            margin-bottom: 20px;
+            transition: 0.3s;
+            text-align: center;
         }
+        .custom-input:focus { border-color: var(--primary-color); background: white; }
 
-        button.btn-primary {
-            background: var(--secondary-color);
+        .btn-orbit {
+            background: var(--primary-gradient);
             color: white;
             border: none;
-            padding: 15px;
-            border-radius: 8px;
-            font-weight: bold;
-            cursor: pointer;
+            padding: 16px;
             width: 100%;
-            font-size: 16px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-            transition: 0.2s;
+            border-radius: var(--radius-md);
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(118, 75, 162, 0.3);
+            transition: 0.3s;
         }
+        .btn-orbit:active { transform: scale(0.98); }
 
-        button.btn-primary:hover {
-            background: #006d59;
-        }
-
-        /* --- التطبيق الرئيسي --- */
+        /* --- 3. حاوية التطبيق الرئيسية --- */
         #app-container {
+            display: none; /* مخفي حتى الدخول */
+            width: 95%;
+            height: 92%;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-soft);
             position: relative;
-            z-index: 5;
-            display: none; /* مخفي حتى تسجيل الدخول */
-            width: 95%; /* مسافة من الجوانب */
-            height: 95vh;
-            max-width: 1600px;
-            background: white;
-            box-shadow: 0 17px 50px 0 rgba(11,20,26,.19), 0 12px 15px 0 rgba(11,20,26,.24);
-            border-radius: 0; /* واتساب ويب ليس له حواف دائرية كبيرة عادة، لكن سنجعله حاداً */
             overflow: hidden;
-            display: flex; /* سيتم تعديله بالجافا سكربت */
+            /* Layout */
+            display: flex; 
         }
 
-        /* الشريط الجانبي */
+        /* --- Sidebar (القائمة الجانبية) --- */
         .sidebar {
-            width: 30%;
-            min-width: 320px;
-            max-width: 450px;
-            border-left: 1px solid #e9edef;
+            width: 320px;
+            border-left: 1px solid rgba(0,0,0,0.05);
             display: flex;
             flex-direction: column;
-            background: var(--sidebar-bg);
+            background: white;
+            z-index: 10;
         }
 
-        .header {
-            padding: 10px 16px;
-            background: #f0f2f5;
+        .sidebar-header {
+            padding: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .sidebar-header h1 { font-size: 24px; font-weight: 800; color: #333; }
+        .user-mini-profile { display: flex; align-items: center; gap: 10px; cursor: pointer; background: #f7fafc; padding: 5px 10px; border-radius: 50px; }
+        .user-mini-profile img { width: 35px; height: 35px; border-radius: 50%; }
+        
+        .add-btn {
+            background: var(--primary-gradient);
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            color: white; cursor: pointer;
+            box-shadow: 0 4px 10px rgba(118, 75, 162, 0.2);
+        }
+
+        .chats-list { flex: 1; overflow-y: auto; padding: 10px; }
+        
+        .chat-card {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            margin-bottom: 8px;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: 0.2s;
+            background: transparent;
+        }
+        .chat-card:hover { background: #f8fafc; }
+        .chat-card.active { background: #eff3fe; }
+        
+        .chat-card img { width: 50px; height: 50px; border-radius: 18px; margin-left: 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .chat-details { flex: 1; }
+        .chat-name { font-weight: 700; font-size: 15px; color: var(--text-dark); display: block;}
+        .chat-last-msg { font-size: 13px; color: var(--text-light); margin-top: 4px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
+
+        /* --- Chat Area (منطقة المحادثة) --- */
+        .chat-area {
+            flex: 1;
+            background: #fdfdfd;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* رأس المحادثة */
+        .chat-top-bar {
+            padding: 15px 25px;
+            background: rgba(255,255,255,0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(0,0,0,0.03);
             display: flex;
             align-items: center;
             justify-content: space-between;
-            height: 60px;
-            border-bottom: 1px solid #d1d7db;
+            z-index: 5;
         }
+        .chat-user-info { display: flex; align-items: center; gap: 15px; }
+        .chat-user-info img { width: 45px; height: 45px; border-radius: 14px; }
+        .back-arrow { display: none; font-size: 20px; color: var(--text-dark); cursor: pointer; margin-left: 10px; }
 
-        .user-profile { display: flex; align-items: center; gap: 10px; cursor: pointer; }
-        .user-avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; cursor: pointer; }
-        .icon-btn { color: #54656f; font-size: 20px; cursor: pointer; padding: 8px; border-radius: 50%; margin-left: 10px;}
-        .icon-btn:hover { background: rgba(0,0,0,0.05); }
-
-        .search-bar { padding: 8px 12px; background: white; border-bottom: 1px solid #f0f2f5; }
-        .search-input-wrapper {
-            background: #f0f2f5;
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            padding: 0 15px;
-        }
-        .search-input { width: 100%; border: none; background: transparent; padding: 10px; outline: none; font-size: 14px;}
-
-        .chats-list { flex: 1; overflow-y: auto; background: white; }
-        
-        .chat-item {
-            display: flex;
-            align-items: center;
-            padding: 12px 15px;
-            cursor: pointer;
-            border-bottom: 1px solid #f5f6f6;
-            transition: 0.2s;
-            position: relative;
-        }
-        .chat-item:hover { background: #f5f6f6; }
-        .chat-item.active { background: #f0f2f5; }
-        .chat-info { margin-right: 15px; flex: 1; overflow: hidden; }
-        .chat-top { display: flex; justify-content: space-between; margin-bottom: 3px; }
-        .chat-name { font-weight: 500; color: var(--text-primary); font-size: 16px; }
-        .chat-time { font-size: 12px; color: #667781; }
-        .chat-last-msg { font-size: 14px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-        /* منطقة المحادثة */
-        .chat-area {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            background-color: var(--chat-bg);
-            background-image: url('https://user-images.githubusercontent.com/15075759/28719144-86dc0f70-73b1-11e7-911d-60d70fcded21.png');
-            background-size: 400px;
-            position: relative;
-        }
-
+        /* منطقة الرسائل */
         .messages-container {
             flex: 1;
-            padding: 20px 40px;
+            padding: 20px;
             overflow-y: auto;
             display: flex;
             flex-direction: column;
-            gap: 4px;
+            gap: 12px;
         }
 
-        .message {
-            max-width: 65%;
-            padding: 6px 10px;
-            border-radius: 8px;
-            font-size: 14.2px;
+        .message-bubble {
+            max-width: 70%;
+            padding: 12px 18px;
+            font-size: 15px;
+            line-height: 1.5;
             position: relative;
-            line-height: 19px;
             word-wrap: break-word;
-            box-shadow: 0 1px 0.5px rgba(0,0,0,0.13);
-            margin-bottom: 4px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.03);
         }
-
-        .message.sent {
+        
+        .message-bubble.sent {
             align-self: flex-end;
-            background: var(--message-out);
-            border-top-left-radius: 8px;
-            border-top-right-radius: 0;
+            background: var(--primary-gradient);
+            color: white;
+            border-radius: 18px 18px 0 18px;
         }
-
-        .message.received {
+        
+        .message-bubble.received {
             align-self: flex-start;
-            background: var(--message-in);
-            border-top-left-radius: 0;
+            background: white;
+            color: var(--text-dark);
+            border-radius: 18px 18px 18px 0;
+            border: 1px solid #f0f0f0;
         }
 
-        .message img {
-            max-width: 100%;
-            border-radius: 8px;
-            margin-bottom: 5px;
-            cursor: pointer;
-        }
+        .message-bubble img { max-width: 100%; border-radius: 12px; margin-bottom: 5px; }
+        .msg-time { font-size: 10px; margin-top: 5px; opacity: 0.8; text-align: left; display: flex; align-items: center; gap: 4px; }
 
-        .msg-time {
-            font-size: 11px;
-            color: #999;
-            float: left;
-            margin-top: 4px;
-            margin-left: 10px;
-            display: flex;
-            align-items: center;
-            gap: 3px;
-        }
-
-        /* رسالة صوتية */
-        .audio-msg {
+        /* منطقة الكتابة */
+        .input-area {
+            padding: 20px;
+            background: white;
             display: flex;
             align-items: center;
             gap: 10px;
-            min-width: 200px;
-            padding: 5px;
         }
-        .play-btn {
+        
+        .input-wrapper {
+            flex: 1;
+            background: #f4f7fd;
+            border-radius: 30px;
+            padding: 5px 20px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .main-input {
+            width: 100%;
+            padding: 10px;
             background: transparent;
             border: none;
-            color: #54656f;
-            cursor: pointer;
-            font-size: 20px;
-        }
-
-        /* تذييل المحادثة (الإدخال) */
-        .chat-footer {
-            background: #f0f2f5;
-            padding: 10px 16px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            z-index: 2;
-        }
-
-        .input-group {
-            flex: 1;
-            background: white;
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            padding: 5px 15px;
+            font-size: 15px;
         }
         
-        .msg-input {
-            flex: 1;
-            border: none;
-            padding: 10px;
-            font-size: 15px;
-            outline: none;
-            max-height: 100px;
+        .action-btn {
+            width: 40px; height: 40px;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 50%;
+            color: var(--primary-color);
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .action-btn:hover { background: rgba(106, 103, 206, 0.1); }
+        .send-btn-active { background: var(--primary-gradient); color: white; box-shadow: 0 4px 10px rgba(106, 103, 206, 0.3); }
+        .send-btn-active:hover { color: white; opacity: 0.9; }
+
+        /* --- 4. Mobile Responsiveness (تحويله لتطبيق موبايل) --- */
+        .mobile-bottom-nav { display: none; } /* مخفي في الكمبيوتر */
+
+        @media (max-width: 768px) {
+            #app-container {
+                width: 100%; height: 100%;
+                border-radius: 0;
+                display: block; /* تغيير العرض ليتناسب مع الطبقات */
+            }
+
+            .sidebar {
+                width: 100%;
+                height: 100%;
+                padding-bottom: 70px; /* مسافة للبار السفلي */
+            }
+            
+            .chat-area {
+                position: fixed;
+                top: 0; left: 0;
+                width: 100%; height: 100%;
+                z-index: 50;
+                transform: translateX(100%);
+                transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+            .chat-area.active { transform: translateX(0); }
+
+            .back-arrow { display: block; }
+            
+            /* شريط التنقل السفلي */
+            .mobile-bottom-nav {
+                display: flex;
+                position: fixed;
+                bottom: 20px;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 90%;
+                background: white;
+                box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+                border-radius: 50px;
+                padding: 10px 20px;
+                justify-content: space-between;
+                z-index: 40;
+            }
+            .nav-item {
+                display: flex; flex-direction: column; align-items: center;
+                color: #a0aec0; cursor: pointer; font-size: 12px;
+            }
+            .nav-item i { font-size: 20px; margin-bottom: 3px; }
+            .nav-item.active { color: var(--primary-color); }
         }
 
-        /* القوائم المنبثقة (Modals) */
-        .modal {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(255,255,255,0.8); /* خلفية بيضاء شفافة حديثة */
+        /* --- 5. Modals (النوافذ المنبثقة) --- */
+        .modal-overlay {
+            position: fixed; inset: 0;
+            background: rgba(0,0,0,0.3);
             backdrop-filter: blur(5px);
-            display: none; justify-content: center; align-items: center; z-index: 2000;
+            z-index: 2000;
+            display: none;
+            justify-content: center;
+            align-items: center;
         }
-        .modal-content {
+        .modal-box {
             background: white;
             padding: 30px;
-            border-radius: 15px;
-            width: 90%;
-            max-width: 400px;
+            border-radius: var(--radius-md);
+            width: 85%; max-width: 350px;
             text-align: center;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
-            border: 1px solid #eee;
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
+        @keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
         .id-badge {
-            font-size: 28px;
-            font-weight: bold;
-            letter-spacing: 5px;
-            color: var(--secondary-color);
-            background: #f0f2f5;
-            padding: 15px;
-            border-radius: 10px;
-            margin: 20px 0;
+            font-size: 28px; font-weight: 800; letter-spacing: 4px;
+            color: var(--primary-color);
+            background: #f4f7fd; padding: 15px;
+            border-radius: 12px; margin: 20px 0;
             user-select: text;
         }
-
-        /* Responsive */
-        @media (max-width: 768px) {
-            #app-container { width: 100%; height: 100%; border-radius: 0; }
-            .sidebar { width: 100%; display: flex; }
-            .chat-area { display: none; width: 100%; position: absolute; top: 0; left: 0; height: 100%; z-index: 10; }
-            .chat-area.active { display: flex; }
-            .sidebar.hidden { display: none; }
-            body::before { display: none; } /* إخفاء الشريط الأخضر في الموبايل */
-        }
-        
-        .back-btn { display: none; margin-left: 10px; font-size: 18px; cursor: pointer; }
-        @media (max-width: 768px) { .back-btn { display: block; } }
-
-        /* Loader */
-        .loader { border: 3px solid #f3f3f3; border-top: 3px solid var(--primary-color); border-radius: 50%; width: 20px; height: 20px; animation: spin 1s linear infinite; display: none;}
-        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
     </style>
 </head>
 <body>
 
-    <!-- 1. شاشة الدخول (Login) -->
+    <!-- واجهة الدخول -->
     <div id="login-screen">
-        <div class="logo-area">
-            <i class="fab fa-whatsapp" style="font-size: 40px;"></i>
-            <span>واتساب ويب</span>
-        </div>
-        
-        <div class="login-content">
-            <div class="inputs-area">
-                <p style="color: #41525d; margin-bottom: 10px; font-weight: bold;">اختر صورتك الرمزية</p>
-                <div class="avatar-grid" id="avatar-grid"></div>
+        <div class="login-card">
+            <div class="app-brand">Orbit</div>
+            <p style="color: var(--text-light); margin-bottom: 30px;">تواصل بأسلوب جديد. آمن. بسيط.</p>
+            
+            <p style="text-align: right; font-weight: 600; font-size: 14px; margin-bottom: 10px;">اختر صورتك الرمزية:</p>
+            <div class="avatar-scroller" id="avatar-grid"></div>
 
-                <input type="text" id="username-input" placeholder="اكتب اسم العرض (مثال: أحمد)" maxlength="15">
-                
-                <button class="btn-primary" id="login-btn" onclick="registerUser()">
-                    <span id="btn-text">بدء الاستخدام</span>
-                    <div class="loader" id="login-loader"></div>
-                </button>
-            </div>
-            <p style="margin-top: 20px; font-size: 12px; color: #667781;">يتم تخزين جميع البيانات في Firebase كنصوص مشفرة.</p>
+            <input type="text" id="username-input" class="custom-input" placeholder="اكتب اسمك هنا" maxlength="15">
+            
+            <button class="btn-orbit" onclick="registerUser()">
+                <span id="btn-text">انطلق في Orbit</span>
+                <i class="fas fa-rocket" style="margin-right: 10px;"></i>
+            </button>
         </div>
     </div>
 
-    <!-- 2. التطبيق الرئيسي -->
+    <!-- التطبيق الرئيسي -->
     <div id="app-container">
-        
-        <!-- القائمة الجانبية -->
-        <div class="sidebar" id="sidebar">
-            <div class="header">
-                <div class="user-profile" onclick="showMyIdModal()">
-                    <img src="" id="my-avatar" class="user-avatar" title="ملفك الشخصي">
-                </div>
-                <div>
-                    <i class="fas fa-plus icon-btn" onclick="openNewChatModal()" title="محادثة جديدة"></i>
-                    <i class="fas fa-comment-alt icon-btn" title="حالات"></i>
-                    <i class="fas fa-ellipsis-v icon-btn" title="القائمة"></i>
-                </div>
-            </div>
-            
-            <div class="search-bar">
-                <div class="search-input-wrapper">
-                    <i class="fas fa-search" style="color: #54656f;"></i>
-                    <input type="text" class="search-input" placeholder="بحث أو بدء محادثة جديدة" id="search-chat">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="app-brand" style="font-size: 24px; margin:0;">Orbit</div>
+                <div style="display: flex; gap: 10px;">
+                    <div class="user-mini-profile" onclick="showMyIdModal()">
+                        <img src="" id="my-avatar">
+                        <span style="font-size: 12px; font-weight: 700;">أنا</span>
+                    </div>
+                    <div class="add-btn" onclick="openNewChatModal()"><i class="fas fa-plus"></i></div>
                 </div>
             </div>
 
+            <!-- قائمة المحادثات -->
             <div class="chats-list" id="chats-list">
-                <!-- المحادثات ستظهر هنا -->
+                <!-- Chat Cards -->
+            </div>
+
+            <!-- Bottom Nav (للموبايل فقط) -->
+            <div class="mobile-bottom-nav">
+                <div class="nav-item active"><i class="fas fa-comment-alt"></i><span>دردشات</span></div>
+                <div class="nav-item"><i class="fas fa-phone-alt"></i><span>مكالمات</span></div>
+                <div class="nav-item"><i class="fas fa-compass"></i><span>اكتشف</span></div>
+                <div class="nav-item" onclick="showMyIdModal()"><i class="fas fa-user"></i><span>حسابي</span></div>
             </div>
         </div>
 
-        <!-- منطقة الشات -->
+        <!-- Chat Area -->
         <div class="chat-area" id="chat-area">
-            <!-- شاشة الترحيب الافتراضية -->
-            <div class="chat-placeholder" id="chat-placeholder" style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; text-align: center; color: #41525d; border-bottom: 6px solid #25d366;">
-                <i class="fab fa-whatsapp" style="font-size: 80px; color: #e9edef; margin-bottom: 20px;"></i>
-                <h2 style="font-weight: 300; margin-bottom: 10px;">WhatsApp Web</h2>
-                <p style="font-size: 14px; color: #667781;">أرسل واستقبل الرسائل دون الحاجة لهاتف متصل.<br>البيانات مخزنة سحابياً.</p>
+            <div class="chat-top-bar">
+                <div class="chat-user-info">
+                    <i class="fas fa-arrow-right back-arrow" onclick="closeChat()"></i>
+                    <img src="" id="chat-header-avatar">
+                    <div>
+                        <span id="chat-header-name" style="font-weight: 700; font-size: 16px; display: block;"></span>
+                        <span style="font-size: 12px; color: #48bb78; font-weight: 600;">متصل الآن</span>
+                    </div>
+                </div>
+                <div style="color: var(--primary-color);">
+                    <i class="fas fa-video action-btn"></i>
+                </div>
             </div>
 
-            <!-- واجهة الشات النشط -->
-            <div id="active-chat-interface" style="display: none; height: 100%; flex-direction: column;">
-                <div class="header" style="background: #f0f2f5;">
-                    <div style="display: flex; align-items: center;">
-                        <i class="fas fa-arrow-right back-btn" onclick="closeChatMobile()"></i>
-                        <img src="" id="current-chat-avatar" class="user-avatar" style="margin-right: 10px; cursor: default;">
-                        <div style="display: flex; flex-direction: column;">
-                            <span id="current-chat-name" style="font-weight: bold; color: var(--text-primary);"></span>
-                        </div>
-                    </div>
-                    <div>
-                        <i class="fas fa-search icon-btn"></i>
-                        <i class="fas fa-paperclip icon-btn" title="إرفاق ملف" onclick="document.getElementById('image-upload').click()"></i>
-                    </div>
+            <div class="messages-container" id="messages-container"></div>
+
+            <div class="input-area">
+                <div class="action-btn" onclick="document.getElementById('img-upload').click()">
+                    <i class="fas fa-image"></i>
+                </div>
+                <input type="file" id="img-upload" hidden accept="image/*" onchange="sendImage(this)">
+                
+                <div class="input-wrapper">
+                    <input type="text" class="main-input" id="msg-input" placeholder="اكتب رسالتك..." autocomplete="off">
                 </div>
 
-                <div class="messages-container" id="messages-container">
-                    <!-- الرسائل هنا -->
-                </div>
-
-                <div class="chat-footer">
-                    <i class="far fa-smile icon-btn"></i>
-                    
-                    <!-- Hidden File Input for Images -->
-                    <input type="file" id="image-upload" accept="image/*" style="display: none;" onchange="handleImageUpload(this)">
-                    
-                    <div class="input-group">
-                        <input type="text" class="msg-input" id="message-input" placeholder="اكتب رسالة">
-                    </div>
-                    
-                    <i class="fas fa-microphone icon-btn" id="mic-btn"></i>
-                    <i class="fas fa-paper-plane icon-btn" id="send-btn" style="color: var(--primary-color); display: none;"></i>
-                </div>
+                <div class="action-btn" id="mic-btn"><i class="fas fa-microphone"></i></div>
+                <div class="action-btn send-btn-active" id="send-btn" style="display: none;"><i class="fas fa-paper-plane"></i></div>
             </div>
         </div>
     </div>
 
     <!-- Modals -->
-    <div id="my-id-modal" class="modal">
-        <div class="modal-content">
-            <h3 style="color: var(--primary-color);">بياناتك الشخصية</h3>
-            <p style="margin-top:10px; color: #666;">شارك هذا الرمز مع أصدقائك</p>
-            <div class="id-badge" id="my-unique-code">------</div>
-            <button class="btn-primary" onclick="copyMyId()">نسخ الرمز</button>
-            <button style="margin-top:15px; background:transparent; border:none; color:#666; cursor:pointer; text-decoration: underline;" onclick="document.getElementById('my-id-modal').style.display='none'">إغلاق</button>
+    <div id="new-chat-modal" class="modal-overlay">
+        <div class="modal-box">
+            <h3 style="margin-bottom: 15px;">اتصال جديد</h3>
+            <p style="color: #718096; font-size: 14px; margin-bottom: 20px;">اطلب من صديقك الكود الخاص به</p>
+            <input type="text" id="target-id" class="custom-input" style="letter-spacing: 3px; font-weight: bold; text-transform: uppercase;" placeholder="XXXXXX">
+            <button class="btn-orbit" onclick="startChat()">بحث واتصال</button>
+            <button onclick="document.getElementById('new-chat-modal').style.display='none'" style="margin-top:15px; border:none; background:none; color: #e53e3e; cursor:pointer;">إلغاء</button>
         </div>
     </div>
 
-    <div id="new-chat-modal" class="modal">
-        <div class="modal-content">
-            <h3>بدء محادثة جديدة</h3>
-            <p style="color:#666; font-size:13px; margin-bottom:15px;">أدخل رمز الصديق (6 أحرف/أرقام)</p>
-            <input type="text" id="target-id-input" placeholder="رمز الصديق" style="text-align: center; font-size: 20px; letter-spacing: 2px; text-transform: uppercase; border: 1px solid #ddd; margin-bottom: 20px;">
-            <button class="btn-primary" onclick="startNewChat()">بحث وبدء</button>
-            <button style="margin-top:15px; background:transparent; border:none; color:#666; cursor:pointer;" onclick="document.getElementById('new-chat-modal').style.display='none'">إلغاء</button>
+    <div id="my-id-modal" class="modal-overlay">
+        <div class="modal-box">
+            <img src="" id="profile-modal-img" style="width:80px; height:80px; border-radius:50%; margin-bottom:15px; border: 3px solid var(--primary-color);">
+            <h3>رمز Orbit الخاص بك</h3>
+            <div id="my-code-display" class="id-badge"></div>
+            <button class="btn-orbit" style="padding: 10px; font-size: 14px;" onclick="copyCode()">نسخ الرمز</button>
+            <button onclick="document.getElementById('my-id-modal').style.display='none'" style="margin-top:15px; border:none; background:none; color: var(--text-light); cursor:pointer;">إغلاق</button>
         </div>
     </div>
 
-    <!-- Firebase Integration -->
+    <!-- Logic (Firebase + App) -->
     <script type="module">
-        // Import Firebase
         import { initializeApp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
         import { getDatabase, ref, set, get, push, onValue, update, child } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-database.js";
 
-        // Firebase Config
         const firebaseConfig = {
             apiKey: "AIzaSyAjE-2q6PONBkCin9ZN22gDp9Q8pAH9ZW8",
             authDomain: "story-97cf7.firebaseapp.com",
@@ -514,188 +498,146 @@
             measurementId: "G-9DPPWX7CF0"
         };
 
-        // Initialize Firebase
         const app = initializeApp(firebaseConfig);
         const db = getDatabase(app);
 
-        // --- Global Variables ---
+        // State
         let currentUser = null;
-        let selectedAvatar = "https://cdn-icons-png.flaticon.com/512/147/147144.png";
         let activeChatId = null;
+        let selectedAvatar = "https://cdn-icons-png.flaticon.com/512/4140/4140048.png";
         let mediaRecorder;
         let audioChunks = [];
 
-        // Expose functions to window (since we are in a module)
+        // Expose functions
         window.registerUser = registerUser;
         window.openNewChatModal = () => document.getElementById('new-chat-modal').style.display = 'flex';
-        window.showMyIdModal = () => document.getElementById('my-id-modal').style.display = 'flex';
-        window.closeChatMobile = closeChatMobile;
-        window.copyMyId = copyMyId;
-        window.startNewChat = startNewChat;
-        window.handleImageUpload = handleImageUpload;
+        window.showMyIdModal = () => {
+            document.getElementById('my-id-modal').style.display = 'flex';
+            document.getElementById('profile-modal-img').src = currentUser.avatar;
+            document.getElementById('my-code-display').innerText = currentUser.id;
+        };
+        window.closeChat = () => {
+            document.getElementById('chat-area').classList.remove('active');
+            activeChatId = null;
+        };
+        window.startChat = startNewChat;
+        window.copyCode = () => {
+            navigator.clipboard.writeText(currentUser.id);
+            alert("تم نسخ الكود بنجاح!");
+        };
+        window.sendImage = handleImageUpload;
 
-        // --- Avatars ---
+        // Init Avatars
         const avatars = [
-            "https://cdn-icons-png.flaticon.com/512/147/147144.png",
-            "https://cdn-icons-png.flaticon.com/512/147/147142.png",
-            "https://cdn-icons-png.flaticon.com/512/1999/1999625.png",
             "https://cdn-icons-png.flaticon.com/512/4140/4140048.png",
+            "https://cdn-icons-png.flaticon.com/512/4140/4140047.png",
             "https://cdn-icons-png.flaticon.com/512/4140/4140037.png",
+            "https://cdn-icons-png.flaticon.com/512/1999/1999625.png",
             "https://cdn-icons-png.flaticon.com/512/2922/2922510.png",
-            "https://cdn-icons-png.flaticon.com/512/2922/2922561.png",
-            "https://cdn-icons-png.flaticon.com/512/924/924915.png"
+            "https://cdn-icons-png.flaticon.com/512/2922/2922561.png"
         ];
 
-        // --- Init ---
         function init() {
             const grid = document.getElementById('avatar-grid');
             avatars.forEach(src => {
-                const div = document.createElement('div');
-                div.className = `avatar-option ${src === selectedAvatar ? 'selected' : ''}`;
-                div.innerHTML = `<img src="${src}">`;
-                div.onclick = () => {
-                    document.querySelectorAll('.avatar-option').forEach(el => el.classList.remove('selected'));
-                    div.classList.add('selected');
+                const el = document.createElement('div');
+                el.className = `avatar-option ${src === selectedAvatar ? 'selected' : ''}`;
+                el.innerHTML = `<img src="${src}">`;
+                el.onclick = () => {
+                    document.querySelectorAll('.avatar-option').forEach(d => d.classList.remove('selected'));
+                    el.classList.add('selected');
                     selectedAvatar = src;
                 };
-                grid.appendChild(div);
+                grid.appendChild(el);
             });
 
-            // Check if logged in via localStorage (Session persistence)
-            const savedUser = localStorage.getItem('wa_firebase_user');
-            if (savedUser) {
-                currentUser = JSON.parse(savedUser);
-                loadApp();
+            const stored = localStorage.getItem('orbit_user');
+            if (stored) {
+                currentUser = JSON.parse(stored);
+                launchApp();
             } else {
                 document.getElementById('login-screen').style.display = 'flex';
             }
         }
         init();
 
-        // --- Authentication ---
-        function generateId() {
-            return Math.random().toString(36).substring(2, 8).toUpperCase();
-        }
-
+        // Auth
         async function registerUser() {
-            const nameInput = document.getElementById('username-input');
-            const name = nameInput.value.trim();
-            if (!name) return alert("الرجاء كتابة اسمك");
+            const name = document.getElementById('username-input').value.trim();
+            if (!name) return alert("الرجاء إدخال الاسم");
 
-            document.getElementById('btn-text').style.display = 'none';
-            document.getElementById('login-loader').style.display = 'block';
+            const uid = Math.random().toString(36).substring(2, 8).toUpperCase();
+            const user = { id: uid, name, avatar: selectedAvatar };
 
-            const userId = generateId();
-            const userData = {
-                id: userId,
-                name: name,
-                avatar: selectedAvatar,
-                joinedAt: Date.now()
-            };
-
-            // Save to Firebase Realtime DB
-            await set(ref(db, 'users/' + userId), userData);
-            
-            // Save locally for session
-            localStorage.setItem('wa_firebase_user', JSON.stringify(userData));
-            currentUser = userData;
-            
-            setTimeout(() => {
-                loadApp();
-            }, 1000);
+            await set(ref(db, 'users/' + uid), user);
+            localStorage.setItem('orbit_user', JSON.stringify(user));
+            currentUser = user;
+            launchApp();
         }
 
-        function loadApp() {
+        function launchApp() {
             document.getElementById('login-screen').style.display = 'none';
-            document.getElementById('app-container').style.display = 'flex';
+            // Important: Flex for Layout
+            const appContainer = document.getElementById('app-container');
+            appContainer.style.display = 'flex'; 
+            
             document.getElementById('my-avatar').src = currentUser.avatar;
-            document.getElementById('my-unique-code').innerText = currentUser.id;
-
-            // Listen for Chats
             listenForChats();
         }
 
-        function copyMyId() {
-            navigator.clipboard.writeText(currentUser.id);
-            alert("تم نسخ الرمز");
-        }
-
-        // --- Chat Management ---
+        // Chat Logic
         async function startNewChat() {
-            const targetId = document.getElementById('target-id-input').value.trim().toUpperCase();
-            
-            if(targetId === currentUser.id) return alert("لا يمكنك محادثة نفسك");
-            if(targetId.length !== 6) return alert("الرمز غير صحيح");
+            const targetId = document.getElementById('target-id').value.trim().toUpperCase();
+            if (targetId.length !== 6 || targetId === currentUser.id) return alert("كود غير صالح");
 
-            // Check if user exists in Firebase
-            const snapshot = await get(child(ref(db), `users/${targetId}`));
-            if (snapshot.exists()) {
-                const targetUser = snapshot.val();
-                
-                // Create unique Chat ID (alphabetical sort ensures same ID for both)
-                const chatId = [currentUser.id, targetId].sort().join('_');
-                
-                // Save Chat Metadata
-                const chatMeta = {
-                    participants: [currentUser.id, targetId],
-                    lastMessage: "بدء محادثة جديدة",
-                    timestamp: Date.now()
-                };
+            const snap = await get(child(ref(db), `users/${targetId}`));
+            if (!snap.exists()) return alert("المستخدم غير موجود");
 
-                // Update metadata in Firebase
-                await update(ref(db, `chats/${chatId}/metadata`), chatMeta);
+            const targetUser = snap.val();
+            const chatId = [currentUser.id, targetId].sort().join('_');
 
-                document.getElementById('new-chat-modal').style.display = 'none';
-                
-                // Open Chat immediately
-                openChat(chatId, targetUser);
-            } else {
-                alert("المستخدم غير موجود");
-            }
+            await update(ref(db, `chats/${chatId}/metadata`), {
+                participants: [currentUser.id, targetId],
+                lastMessage: "👋 مرحباً بك في Orbit",
+                timestamp: Date.now()
+            });
+
+            document.getElementById('new-chat-modal').style.display = 'none';
+            openChat(chatId, targetUser);
         }
 
         function listenForChats() {
-            const chatsRef = ref(db, 'chats');
-            onValue(chatsRef, async (snapshot) => {
+            onValue(ref(db, 'chats'), async (snap) => {
                 const list = document.getElementById('chats-list');
                 list.innerHTML = '';
-                
-                if (!snapshot.exists()) return;
+                if (!snap.exists()) return;
 
-                const allChats = snapshot.val();
-                const myChats = [];
+                const chats = [];
+                const data = snap.val();
 
-                // Filter chats where I am a participant
-                for (const [chatId, chatData] of Object.entries(allChats)) {
-                    if (chatData.metadata && chatData.metadata.participants.includes(currentUser.id)) {
-                        myChats.push({ id: chatId, ...chatData.metadata });
+                for (const [cid, cdata] of Object.entries(data)) {
+                    if (cdata.metadata?.participants.includes(currentUser.id)) {
+                        chats.push({ id: cid, ...cdata.metadata });
                     }
                 }
+                
+                chats.sort((a,b) => b.timestamp - a.timestamp);
 
-                // Sort by time
-                myChats.sort((a, b) => b.timestamp - a.timestamp);
-
-                for (const chat of myChats) {
-                    // Find other participant ID
-                    const otherId = chat.participants.find(p => p !== currentUser.id);
-                    
-                    // Fetch other user info (cached or live)
-                    const userSnap = await get(child(ref(db), `users/${otherId}`));
-                    const otherUser = userSnap.exists() ? userSnap.val() : { name: 'مستخدم', avatar: avatars[0] };
+                for (const c of chats) {
+                    const otherId = c.participants.find(p => p !== currentUser.id);
+                    const uSnap = await get(child(ref(db), `users/${otherId}`));
+                    const otherUser = uSnap.exists() ? uSnap.val() : { name: 'Unknown', avatar: avatars[0] };
 
                     const div = document.createElement('div');
-                    div.className = `chat-item ${activeChatId === chat.id ? 'active' : ''}`;
+                    div.className = `chat-card ${activeChatId === c.id ? 'active' : ''}`;
                     div.innerHTML = `
-                        <img src="${otherUser.avatar}" class="user-avatar" style="margin-right:15px">
-                        <div class="chat-info">
-                            <div class="chat-top">
-                                <span class="chat-name">${otherUser.name}</span>
-                                <span class="chat-time">${formatTime(chat.timestamp)}</span>
-                            </div>
-                            <div class="chat-last-msg">${chat.lastMessage}</div>
+                        <img src="${otherUser.avatar}">
+                        <div class="chat-details">
+                            <span class="chat-name">${otherUser.name}</span>
+                            <span class="chat-last-msg">${c.lastMessage}</span>
                         </div>
                     `;
-                    div.onclick = () => openChat(chat.id, otherUser);
+                    div.onclick = () => openChat(c.id, otherUser);
                     list.appendChild(div);
                 }
             });
@@ -703,208 +645,125 @@
 
         function openChat(chatId, user) {
             activeChatId = chatId;
-            document.getElementById('chat-placeholder').style.display = 'none';
-            document.getElementById('active-chat-interface').style.display = 'flex';
+            document.getElementById('chat-header-name').innerText = user.name;
+            document.getElementById('chat-header-avatar').src = user.avatar;
+            document.getElementById('chat-area').classList.add('active'); // Mobile Slide
+
+            // Highlight Active
+            document.querySelectorAll('.chat-card').forEach(c => c.classList.remove('active'));
             
-            document.getElementById('current-chat-name').innerText = user.name;
-            document.getElementById('current-chat-avatar').src = user.avatar;
+            const container = document.getElementById('messages-container');
+            container.innerHTML = '';
 
-            // Highlight in sidebar
-            document.querySelectorAll('.chat-item').forEach(el => el.classList.remove('active'));
-            // Refetch sidebar logic handles class 'active' on redraw, but we can visually force it here if needed
-            
-            if(window.innerWidth <= 768) {
-                document.getElementById('sidebar').classList.add('hidden');
-                document.getElementById('chat-area').classList.add('active');
-            }
-
-            listenForMessages(chatId);
-        }
-
-        function closeChatMobile() {
-            document.getElementById('sidebar').classList.remove('hidden');
-            document.getElementById('chat-area').classList.remove('active');
-            activeChatId = null;
-        }
-
-        function listenForMessages(chatId) {
-            const msgsRef = ref(db, `chats/${chatId}/messages`);
-            onValue(msgsRef, (snapshot) => {
-                const container = document.getElementById('messages-container');
+            onValue(ref(db, `chats/${chatId}/messages`), (snap) => {
                 container.innerHTML = '';
-
-                if (snapshot.exists()) {
-                    const msgs = snapshot.val();
-                    Object.values(msgs).forEach(msg => {
-                        renderMessage(msg, container);
-                    });
+                if (snap.exists()) {
+                    const msgs = Object.values(snap.val());
+                    msgs.forEach(m => renderMessage(m));
+                    container.scrollTop = container.scrollHeight;
                 }
-                container.scrollTop = container.scrollHeight;
             });
         }
 
-        function renderMessage(msg, container) {
+        function renderMessage(msg) {
             const div = document.createElement('div');
-            div.className = `message ${msg.sender === currentUser.id ? 'sent' : 'received'}`;
+            const isMe = msg.sender === currentUser.id;
+            div.className = `message-bubble ${isMe ? 'sent' : 'received'}`;
             
-            let content = '';
-            
-            if (msg.type === 'text') {
-                content = msg.content;
-            } 
-            else if (msg.type === 'image') {
-                // Base64 Image
-                content = `<img src="${msg.content}" onclick="window.open(this.src)">`;
-            } 
-            else if (msg.type === 'audio') {
-                // Base64 Audio
-                const audioId = 'aud_' + msg.timestamp;
-                // Create a play button that plays the base64 string
-                content = `
-                    <div class="audio-msg">
-                        <button class="play-btn" onclick="document.getElementById('${audioId}').play()">
-                            <i class="fas fa-play"></i>
-                        </button>
-                        <audio id="${audioId}" src="${msg.content}"></audio>
-                        <div style="height:2px; background:#999; width: 100px;"></div>
-                        <span style="font-size:11px">صوت</span>
-                    </div>
-                `;
-            }
+            let content = msg.content;
+            if (msg.type === 'image') content = `<img src="${msg.content}">`;
+            if (msg.type === 'audio') content = `<audio controls style="width: 200px; height: 30px;" src="${msg.content}"></audio>`;
 
             div.innerHTML = `
-                <div class="msg-content">${content}</div>
-                <div class="msg-time">
-                    ${formatTime(msg.timestamp)}
-                    ${msg.sender === currentUser.id ? '<i class="fas fa-check-double" style="color:#53bdeb;"></i>' : ''}
+                ${content}
+                <div class="msg-time" style="justify-content: ${isMe ? 'flex-end' : 'flex-start'}">
+                    ${new Date(msg.timestamp).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}
+                    ${isMe ? '<i class="fas fa-check" style="font-size:10px"></i>' : ''}
                 </div>
             `;
-            container.appendChild(div);
+            document.getElementById('messages-container').appendChild(div);
         }
 
-        // --- Sending Logic (Text, Image, Voice) ---
-        
-        // 1. Send Text
-        const msgInput = document.getElementById('message-input');
+        // Send Logic
+        const inp = document.getElementById('msg-input');
         const sendBtn = document.getElementById('send-btn');
         const micBtn = document.getElementById('mic-btn');
 
-        msgInput.addEventListener('input', () => {
-            if(msgInput.value.trim().length > 0) {
-                sendBtn.style.display = 'block';
-                micBtn.style.display = 'none';
-            } else {
-                sendBtn.style.display = 'none';
-                micBtn.style.display = 'block';
-            }
+        inp.addEventListener('input', () => {
+            const hasText = inp.value.trim().length > 0;
+            sendBtn.style.display = hasText ? 'flex' : 'none';
+            micBtn.style.display = hasText ? 'none' : 'flex';
         });
 
-        msgInput.addEventListener('keypress', (e) => { if(e.key === 'Enter') sendTextMessage(); });
-        sendBtn.addEventListener('click', sendTextMessage);
+        sendBtn.onclick = () => sendMsg(inp.value, 'text');
+        inp.addEventListener('keypress', (e) => { if(e.key === 'Enter') sendMsg(inp.value, 'text'); });
 
-        async function sendTextMessage() {
-            const text = msgInput.value.trim();
-            if(!text || !activeChatId) return;
+        async function sendMsg(content, type) {
+            if (!activeChatId || !content) return;
+            
+            const msgData = {
+                sender: currentUser.id,
+                content,
+                type,
+                timestamp: Date.now()
+            };
 
-            await sendMessageToFirebase(text, 'text');
-            msgInput.value = '';
-            sendBtn.style.display = 'none';
-            micBtn.style.display = 'block';
-        }
+            await push(ref(db, `chats/${activeChatId}/messages`), msgData);
+            
+            const lastText = type === 'text' ? content : (type === 'image' ? '📷 صورة' : '🎤 صوت');
+            await update(ref(db, `chats/${activeChatId}/metadata`), {
+                lastMessage: lastText,
+                timestamp: Date.now()
+            });
 
-        // 2. Send Image (Base64)
-        function handleImageUpload(input) {
-            if (input.files && input.files[0]) {
-                const file = input.files[0];
-                // Check size (Base64 grows size, so keep it somewhat small for Realtime DB)
-                if (file.size > 500000) { // Limit approx 500KB
-                    alert("الصورة كبيرة جداً لقاعدة البيانات النصية. الرجاء اختيار صورة أصغر.");
-                    return;
-                }
-
-                const reader = new FileReader();
-                reader.onload = async function(e) {
-                    const base64String = e.target.result;
-                    await sendMessageToFirebase(base64String, 'image');
-                };
-                reader.readAsDataURL(file);
+            if (type === 'text') {
+                inp.value = '';
+                sendBtn.style.display = 'none';
+                micBtn.style.display = 'flex';
             }
         }
 
-        // 3. Send Audio (Base64)
-        micBtn.addEventListener('mousedown', startRecording);
-        micBtn.addEventListener('mouseup', stopRecording);
-        micBtn.addEventListener('touchstart', (e) => { e.preventDefault(); startRecording(); });
-        micBtn.addEventListener('touchend', (e) => { e.preventDefault(); stopRecording(); });
+        // Image & Audio Handlers
+        function handleImageUpload(e) {
+            const file = e.files[0];
+            if (!file) return;
+            if (file.size > 500000) return alert("الصورة كبيرة جداً، اختر صورة أصغر."); 
+            
+            const reader = new FileReader();
+            reader.onload = (evt) => sendMsg(evt.target.result, 'image');
+            reader.readAsDataURL(file);
+        }
 
-        async function startRecording() {
-            if (!activeChatId) return;
+        micBtn.addEventListener('mousedown', startRec);
+        micBtn.addEventListener('touchstart', (e) => { e.preventDefault(); startRec(); });
+        micBtn.addEventListener('mouseup', stopRec);
+        micBtn.addEventListener('touchend', (e) => { e.preventDefault(); stopRec(); });
+
+        async function startRec() {
             try {
                 const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
                 mediaRecorder = new MediaRecorder(stream);
                 audioChunks = [];
-                
-                mediaRecorder.ondataavailable = event => {
-                    audioChunks.push(event.data);
-                };
-
-                mediaRecorder.onstop = async () => {
-                    const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+                mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+                mediaRecorder.onstop = () => {
+                    const blob = new Blob(audioChunks, { type: 'audio/webm' });
                     const reader = new FileReader();
-                    reader.readAsDataURL(audioBlob);
-                    reader.onloadend = async () => {
-                        const base64String = reader.result;
-                        await sendMessageToFirebase(base64String, 'audio');
-                    };
+                    reader.onload = (evt) => sendMsg(evt.target.result, 'audio');
+                    reader.readAsDataURL(blob);
                 };
-
                 mediaRecorder.start();
-                micBtn.style.color = 'red';
-            } catch (err) {
-                console.error("Error accessing mic:", err);
-                alert("لا يمكن الوصول للميكروفون");
-            }
+                micBtn.style.color = '#e53e3e';
+                micBtn.innerHTML = '<i class="fas fa-circle fa-beat"></i>';
+            } catch (e) { alert("الميكروفون غير متاح"); }
         }
 
-        function stopRecording() {
+        function stopRec() {
             if (mediaRecorder && mediaRecorder.state !== 'inactive') {
                 mediaRecorder.stop();
-                micBtn.style.color = '#54656f';
+                micBtn.style.color = 'var(--primary-color)';
+                micBtn.innerHTML = '<i class="fas fa-microphone"></i>';
             }
         }
-
-        // Core Send Function
-        async function sendMessageToFirebase(content, type) {
-            if(!activeChatId) return;
-
-            const newMsgRef = push(child(ref(db), `chats/${activeChatId}/messages`));
-            await set(newMsgRef, {
-                sender: currentUser.id,
-                content: content,
-                type: type,
-                timestamp: Date.now()
-            });
-
-            // Update Last Message
-            let lastMsgText = type === 'text' ? content : (type === 'image' ? '📷 صورة' : '🎤 صوت');
-            await update(ref(db, `chats/${activeChatId}/metadata`), {
-                lastMessage: lastMsgText,
-                timestamp: Date.now()
-            });
-        }
-
-        // Helper
-        function formatTime(timestamp) {
-            const date = new Date(timestamp);
-            let hours = date.getHours();
-            let minutes = date.getMinutes();
-            const ampm = hours >= 12 ? 'م' : 'ص';
-            hours = hours % 12;
-            hours = hours ? hours : 12; 
-            minutes = minutes < 10 ? '0'+minutes : minutes;
-            return hours + ':' + minutes + ' ' + ampm;
-        }
-
     </script>
 </body>
 </html>
